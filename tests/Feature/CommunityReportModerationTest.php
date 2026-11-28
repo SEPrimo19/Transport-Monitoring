@@ -116,6 +116,28 @@ class CommunityReportModerationTest extends TestCase
             ->assertSee('Cooperative A');
     }
 
+    public function test_an_already_expired_post_renders_as_expired_and_a_live_one_does_not(): void
+    {
+        $this->seedPost(['note' => 'stale sighting', 'expires_at' => now()->utc()->subHour()->format('Y-m-d H:i:s')]);
+        $this->actAs('super_admin', null);
+
+        $this->get(route('community-reports.index'))->assertOk()
+            ->assertSee('stale sighting')
+            ->assertSee('Expired')
+            ->assertDontSee('Expires ');
+    }
+
+    public function test_a_live_post_renders_as_expiring_not_expired(): void
+    {
+        $this->seedPost(['note' => 'fresh sighting']);
+        $this->actAs('super_admin', null);
+
+        $this->get(route('community-reports.index'))->assertOk()
+            ->assertSee('fresh sighting')
+            ->assertSee('Expires ')
+            ->assertDontSee('Expired');
+    }
+
     public function test_org_admin_cannot_open_the_moderation_index(): void
     {
         $this->actAs('org_admin', $this->orgA);

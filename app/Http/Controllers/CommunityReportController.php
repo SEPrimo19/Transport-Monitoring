@@ -35,7 +35,7 @@ class CommunityReportController extends Controller
 {
     public function index(AdminContext $ctx): View
     {
-        $now = now()->utc();
+        $now = CarbonImmutable::now('UTC');
 
         $reports = CommunityReport::query()
             ->select('community_reports.*')
