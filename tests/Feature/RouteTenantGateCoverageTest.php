@@ -38,8 +38,11 @@ class RouteTenantGateCoverageTest extends TestCase
      *   IS NULL), per migration 037. A tier gate would have to pick one and lock the
      *   other out, so the line is drawn by AccountAdminEvent::scopeVisibleTo instead
      *   and pinned by AdminActivityVisibilityTest.
+     * - community-reports.destroy: an org_admin removes their own organization's official
+     *   post, a super_admin any post. The line is drawn by the model's organization scope
+     *   (404 for a foreign post), pinned by CommunityReportModerationTest.
      */
-    private const TIER_FREE = ['dashboard', 'account.edit', 'account.update', 'activity.index'];
+    private const TIER_FREE = ['dashboard', 'account.edit', 'account.update', 'activity.index', 'community-reports.destroy'];
 
     /**
      * Every tenant-data route: org_admin only. A super_admin reaching any of these
@@ -72,6 +75,8 @@ class RouteTenantGateCoverageTest extends TestCase
             ['trips.index'], ['trips.show'],
             ['reports.index'], ['reports.show'], ['reports.update'],
             ['notifications.pending'],
+            // Official community posts for the admin's own organization.
+            ['community-reports.create'], ['community-reports.store'],
             // Reads every tenant table at once, so it belongs behind the same gate as
             // all eight screens it searches.
             ['search'],
@@ -108,6 +113,9 @@ class RouteTenantGateCoverageTest extends TestCase
             ['organizations.index'], ['organizations.store'], ['organizations.create'],
             ['organizations.update'], ['organizations.edit'],
             ['onboarding.create'], ['onboarding.store'],
+            // Community report moderation: the page and its flag/block actions.
+            ['community-reports.index'], ['community-reports.clear-flags'],
+            ['community-reports.block'], ['community-reports.unblock'],
             ['org-admins.index'], ['org-admins.store'], ['org-admins.create'], ['org-admins.destroy'],
             // Sub-resource routes declared apart from the org-admins resource, mirroring
             // drivers.login.store / drivers.reset-password above — the review flagged

@@ -709,6 +709,11 @@
                             <i class="bi bi-rocket-takeoff me-2"></i><span class="nav-label">Onboard co-op</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link @yield('nav_community_reports')" href="{{ route('community-reports.index') }}">
+                            <i class="bi bi-chat-square-text me-2"></i><span class="nav-label">Community reports</span>
+                        </a>
+                    </li>
                 @endif
                 {{-- Tenant data. Hidden from a platform admin, and refused by the
                      tenant.admin middleware on the routes themselves, so a stale
@@ -779,6 +784,11 @@
                 <li class="nav-item">
                     <a class="nav-link @yield('nav_reports')" href="{{ route('reports.index') }}">
                         <i class="bi bi-flag me-2"></i><span class="nav-label">Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @yield('nav_community_reports')" href="{{ route('community-reports.create') }}">
+                        <i class="bi bi-megaphone me-2"></i><span class="nav-label">Official posts</span>
                     </a>
                 </li>
                     <li class="nav-section-label">Settings</li>

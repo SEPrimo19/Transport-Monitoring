@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminActivityController;
 use App\Http\Controllers\DriverPerformanceController;
 use App\Http\Controllers\DriverProfileController;
 use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
@@ -85,6 +86,10 @@ Route::middleware('supabase.admin')->group(function () {
         Route::resource('trips', TripController::class)->only(['index', 'show']);
         Route::resource('reports', ReportController::class)->only(['index', 'show', 'update']);
 
+        // Official community (ground) posts for the admin's OWN organization. Tenant tier only.
+        Route::get('community-reports/create', [CommunityReportController::class, 'create'])->name('community-reports.create');
+        Route::post('community-reports', [CommunityReportController::class, 'store'])->name('community-reports.store');
+
         // One box over all eight tenant screens. INSIDE this group on purpose: it reads
         // every tenant table at once, so it belongs behind the same gate as the screens
         // it searches -- a super_admin must not reach it, for the reason stated above.
@@ -113,6 +118,11 @@ Route::middleware('supabase.admin')->group(function () {
             ->name('notifications.pending');
     }); // end tenant.admin
 
+    // Remove a community post. Both tiers: an org_admin reaches only their own organization's official
+    // posts (the model's organization scope answers 404 for anything else), a super_admin any post.
+    Route::delete('community-reports/{report}', [CommunityReportController::class, 'destroy'])
+        ->whereUuid('report')->name('community-reports.destroy');
+
     // Account-administration history. Deliberately in NEITHER tier group: both roles may
     // open it and the SCOPE differs rather than the access -- an org_admin reads their own
     // cooperative's events, a super_admin reads platform-tier ones only. Enforced by
@@ -139,6 +149,16 @@ Route::middleware('supabase.admin')->group(function () {
 
     // Platform tier — super_admin ONLY. Tenants are never deleted (suspend instead).
     Route::middleware('super.admin')->group(function () {
+        // Community (ground) report moderation. The page never shows who posted; block/unblock act on
+        // the hidden author of the chosen post.
+        Route::get('community-reports', [CommunityReportController::class, 'index'])->name('community-reports.index');
+        Route::post('community-reports/{report}/clear-flags', [CommunityReportController::class, 'clearFlags'])
+            ->whereUuid('report')->name('community-reports.clear-flags');
+        Route::post('community-reports/{report}/block', [CommunityReportController::class, 'block'])
+            ->whereUuid('report')->name('community-reports.block');
+        Route::post('community-reports/{report}/unblock', [CommunityReportController::class, 'unblock'])
+            ->whereUuid('report')->name('community-reports.unblock');
+
         Route::resource('organizations', OrganizationController::class)
             ->only(['index', 'create', 'store', 'edit', 'update']);
 
