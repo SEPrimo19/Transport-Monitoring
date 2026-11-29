@@ -169,9 +169,6 @@ class FareScheduleController extends Controller
             'ltfrb_effective_date' => $data['ltfrb_effective_date'],
             'is_confirmed' => $confirmed,
         ]);
-        if (! $schedule->exists) {
-            $schedule->forceFill(['created_at' => CarbonImmutable::now('UTC')->format('Y-m-d H:i:s')]);
-        }
         $schedule->save();
 
         return redirect()->route($this->prefix($ctx).'.index')->with('status', 'Fare schedule '.$verb.'.');

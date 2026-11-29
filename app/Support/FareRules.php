@@ -6,7 +6,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 
 /**
- * Validation facts and the fare formula for fare schedules, in EXACT decimals (bcmath on strings,
+ * Validation facts and the fare formula for fare schedules, in EXACT decimals (Brick\Math decimals on strings,
  * never floats). Mirrors migration 052's fare_typical_paid schedule computation:
  *
  *   km        = distance in metres / 1000, rounded UP to a whole km

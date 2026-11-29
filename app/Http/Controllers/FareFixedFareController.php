@@ -87,17 +87,19 @@ class FareFixedFareController extends Controller
             return $fail('to_place_id', 'Both places must be visible places of the chosen route.');
         }
 
-        // The pair is unordered for lookup (From/To swap), so a reversed duplicate counts.
-        $dupe = FareFixedFare::query()
+        // The pair is unordered for lookup (From/To swap), so a reversed pair counts as the same pair.
+        // Two fares for one pair and class may not share a day, or the app could show the old one.
+        $overlap = FareFixedFare::query()
             ->where('route_id', $data['route_id'])->where('fare_class', $data['fare_class'])
-            ->where('effective_from', $data['effective_from'])
             ->where(fn ($q) => $q
                 ->where(fn ($p) => $p->where('from_place_id', $data['from_place_id'])->where('to_place_id', $data['to_place_id']))
                 ->orWhere(fn ($p) => $p->where('from_place_id', $data['to_place_id'])->where('to_place_id', $data['from_place_id'])))
             ->when($fare->exists, fn ($q) => $q->where('id', '!=', $fare->getKey()))
-            ->exists();
-        if ($dupe) {
-            return $fail('from_place_id', 'There is already a fixed fare for this pair of places, class and start date.');
+            ->get()
+            ->first(fn (FareFixedFare $o) => FareRules::rangesOverlap($data['effective_from'], $data['effective_to'], $o->fromDate(), $o->toDate()));
+        if ($overlap !== null) {
+            return $fail('effective_from', 'The dates overlap another fixed fare for this pair of places and class ('
+                .$overlap->fromDate().' to '.($overlap->toDate() ?? 'open ended').'). End that one first or pick other dates.');
         }
 
         $fare->forceFill([

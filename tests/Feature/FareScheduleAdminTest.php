@@ -283,7 +283,7 @@ class FareScheduleAdminTest extends TestCase
         $this->actAs('org_admin', $this->orgA);
 
         $ok = ['route_id' => $this->routeA, 'from_place_id' => $a1, 'to_place_id' => $a2, 'fare_class' => 'modern_puj',
-            'regular_fare' => '40.00', 'discounted_fare' => '32.00', 'effective_from' => '2026-10-01'];
+            'regular_fare' => '40.00', 'discounted_fare' => '32.00', 'effective_from' => '2026-10-01', 'effective_to' => '2026-12-31'];
 
         foreach ([
             ['to_place_id' => $a1],
@@ -309,7 +309,35 @@ class FareScheduleAdminTest extends TestCase
 
         // Regular fare required, discounted optional.
         $this->post(route('fares.fixed.store'), ['regular_fare' => '', 'effective_from' => '2027-01-01'] + $ok)->assertSessionHasErrors('regular_fare');
-        $this->post(route('fares.fixed.store'), ['discounted_fare' => '', 'effective_from' => '2027-01-01'] + $ok)->assertSessionHasNoErrors();
+        $this->post(route('fares.fixed.store'), ['discounted_fare' => '', 'effective_from' => '2027-01-01', 'effective_to' => ''] + $ok)->assertSessionHasNoErrors();
+    }
+
+    public function test_overlapping_fixed_fares_for_the_same_pair_and_class_are_refused(): void
+    {
+        $a1 = $this->place($this->orgA, $this->routeA, 'Alpha', 1000);
+        $a2 = $this->place($this->orgA, $this->routeA, 'Beta', 5000);
+        $this->actAs('org_admin', $this->orgA);
+        $base = ['route_id' => $this->routeA, 'from_place_id' => $a1, 'to_place_id' => $a2, 'fare_class' => 'modern_puj',
+            'regular_fare' => '40.00', 'discounted_fare' => '', 'effective_from' => '2026-01-01', 'effective_to' => ''];
+
+        // Open-ended old fare, then a new one from 1 December without ending the old one: refused.
+        $this->post(route('fares.fixed.store'), $base)->assertSessionHasNoErrors();
+        $this->post(route('fares.fixed.store'), ['effective_from' => '2026-12-01', 'regular_fare' => '45.00'] + $base)->assertSessionHasErrors('effective_from');
+        $this->assertSame(1, DB::table('fare_fixed_fares')->count());
+
+        // The reversed pair is the same pair.
+        $this->post(route('fares.fixed.store'), ['from_place_id' => $a2, 'to_place_id' => $a1, 'effective_from' => '2026-12-01'] + $base)->assertSessionHasErrors('effective_from');
+        $this->assertSame(1, DB::table('fare_fixed_fares')->count());
+
+        // End the old one on 30 Nov: the new one starting 1 Dec is adjacent, not overlapping.
+        $old = DB::table('fare_fixed_fares')->value('id');
+        $this->put(route('fares.fixed.update', $old), ['effective_to' => '2026-11-30'] + $base)->assertSessionHasNoErrors();
+        $this->post(route('fares.fixed.store'), ['effective_from' => '2026-12-01', 'regular_fare' => '45.00'] + $base)->assertSessionHasNoErrors();
+        $this->assertSame(2, DB::table('fare_fixed_fares')->count());
+
+        // Editing a row never overlaps itself.
+        $this->put(route('fares.fixed.update', $old), ['effective_to' => '2026-11-30', 'regular_fare' => '41.00'] + $base)->assertSessionHasNoErrors();
+        $this->assertEquals(41, DB::table('fare_fixed_fares')->where('id', $old)->value('regular_fare'));
     }
 
     public function test_super_admin_cannot_manage_fixed_fares_and_org_admin_cannot_touch_another_organizations(): void
