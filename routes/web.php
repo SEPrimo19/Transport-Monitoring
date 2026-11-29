@@ -9,6 +9,8 @@ use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\FareFixedFareController;
+use App\Http\Controllers\FareScheduleController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
@@ -90,6 +92,20 @@ Route::middleware('supabase.admin')->group(function () {
         Route::get('community-reports/create', [CommunityReportController::class, 'create'])->name('community-reports.create');
         Route::post('community-reports', [CommunityReportController::class, 'store'])->name('community-reports.store');
 
+        // Fares: this organization's own fare schedules and fixed fares. org_admin only; the controllers
+        // also refuse a row of another organization (404) and the reference scope.
+        Route::get('fares', [FareScheduleController::class, 'index'])->name('fares.index');
+        Route::get('fares/create', [FareScheduleController::class, 'create'])->name('fares.create');
+        Route::post('fares', [FareScheduleController::class, 'store'])->name('fares.store');
+        Route::get('fares/{fare}/edit', [FareScheduleController::class, 'edit'])->whereUuid('fare')->name('fares.edit');
+        Route::put('fares/{fare}', [FareScheduleController::class, 'update'])->whereUuid('fare')->name('fares.update');
+        Route::post('fares/{fare}/end', [FareScheduleController::class, 'end'])->whereUuid('fare')->name('fares.end');
+        Route::get('fares/fixed/create', [FareFixedFareController::class, 'create'])->name('fares.fixed.create');
+        Route::post('fares/fixed', [FareFixedFareController::class, 'store'])->name('fares.fixed.store');
+        Route::get('fares/fixed/{fixed}/edit', [FareFixedFareController::class, 'edit'])->whereUuid('fixed')->name('fares.fixed.edit');
+        Route::put('fares/fixed/{fixed}', [FareFixedFareController::class, 'update'])->whereUuid('fixed')->name('fares.fixed.update');
+        Route::delete('fares/fixed/{fixed}', [FareFixedFareController::class, 'destroy'])->whereUuid('fixed')->name('fares.fixed.destroy');
+
         // One box over all eight tenant screens. INSIDE this group on purpose: it reads
         // every tenant table at once, so it belongs behind the same gate as the screens
         // it searches -- a super_admin must not reach it, for the reason stated above.
@@ -158,6 +174,15 @@ Route::middleware('supabase.admin')->group(function () {
             ->whereUuid('report')->name('community-reports.block');
         Route::post('community-reports/{report}/unblock', [CommunityReportController::class, 'unblock'])
             ->whereUuid('report')->name('community-reports.unblock');
+
+        // Fare schedules, platform tier: the REFERENCE scope (organization null, never confirmed) and any
+        // organization's schedules, including entering one on an organization's behalf.
+        Route::get('platform-fares', [FareScheduleController::class, 'index'])->name('platform-fares.index');
+        Route::get('platform-fares/create', [FareScheduleController::class, 'create'])->name('platform-fares.create');
+        Route::post('platform-fares', [FareScheduleController::class, 'store'])->name('platform-fares.store');
+        Route::get('platform-fares/{fare}/edit', [FareScheduleController::class, 'edit'])->whereUuid('fare')->name('platform-fares.edit');
+        Route::put('platform-fares/{fare}', [FareScheduleController::class, 'update'])->whereUuid('fare')->name('platform-fares.update');
+        Route::post('platform-fares/{fare}/end', [FareScheduleController::class, 'end'])->whereUuid('fare')->name('platform-fares.end');
 
         Route::resource('organizations', OrganizationController::class)
             ->only(['index', 'create', 'store', 'edit', 'update']);

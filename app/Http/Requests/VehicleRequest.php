@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\FareClass;
 use App\Models\Vehicle;
 use App\Support\AdminContext;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,6 +46,12 @@ class VehicleRequest extends FormRequest
             ],
             'capacity_total' => ['required', 'integer', 'min:1', 'max:200'],
             'status' => ['required', Rule::in(Vehicle::STATUSES)],
+            // Optional fare class: an ACTIVE class from fare_classes, or the class the vehicle already has
+            // (so saving other fields never fails because a class was retired since).
+            'fare_class' => ['nullable', 'string', Rule::in(array_merge(
+                FareClass::active()->pluck('code')->all(),
+                array_filter([$this->route('vehicle')?->fare_class]),
+            ))],
         ];
 
         if (app(AdminContext::class)->isSuperAdmin()) {
@@ -70,6 +77,7 @@ class VehicleRequest extends FormRequest
             'plate_number' => 'plate number',
             'fleet_code' => 'body number',
             'capacity_total' => 'capacity',
+            'fare_class' => 'fare class',
             'organization_id' => 'organization',
         ];
     }

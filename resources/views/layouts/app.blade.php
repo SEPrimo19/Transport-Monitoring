@@ -705,6 +705,11 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link @yield('nav_platform_fares')" href="{{ route('platform-fares.index') }}">
+                            <i class="bi bi-cash-coin me-2"></i><span class="nav-label">Fare schedules</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link @yield('nav_onboarding')" href="{{ route('onboarding.create') }}">
                             <i class="bi bi-rocket-takeoff me-2"></i><span class="nav-label">Onboard co-op</span>
                         </a>
@@ -757,6 +762,11 @@
                 <li class="nav-item">
                     <a class="nav-link @yield('nav_schedules')" href="{{ route('schedules.index') }}">
                         <i class="bi bi-calendar-week me-2"></i><span class="nav-label">Schedules</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @yield('nav_fares')" href="{{ route('fares.index') }}">
+                        <i class="bi bi-cash-coin me-2"></i><span class="nav-label">Fares</span>
                     </a>
                 </li>
                 <li class="nav-item">

@@ -77,6 +77,9 @@ class RouteTenantGateCoverageTest extends TestCase
             ['notifications.pending'],
             // Official community posts for the admin's own organization.
             ['community-reports.create'], ['community-reports.store'],
+            // An organization's own fare schedules and fixed fares.
+            ['fares.index'], ['fares.create'], ['fares.store'], ['fares.edit'], ['fares.update'], ['fares.end'],
+            ['fares.fixed.create'], ['fares.fixed.store'], ['fares.fixed.edit'], ['fares.fixed.update'], ['fares.fixed.destroy'],
             // Reads every tenant table at once, so it belongs behind the same gate as
             // all eight screens it searches.
             ['search'],
@@ -116,6 +119,9 @@ class RouteTenantGateCoverageTest extends TestCase
             // Community report moderation: the page and its flag/block actions.
             ['community-reports.index'], ['community-reports.clear-flags'],
             ['community-reports.block'], ['community-reports.unblock'],
+            // Fare schedules, platform tier (reference scope and on behalf of an organization).
+            ['platform-fares.index'], ['platform-fares.create'], ['platform-fares.store'],
+            ['platform-fares.edit'], ['platform-fares.update'], ['platform-fares.end'],
             ['org-admins.index'], ['org-admins.store'], ['org-admins.create'], ['org-admins.destroy'],
             // Sub-resource routes declared apart from the org-admins resource, mirroring
             // drivers.login.store / drivers.reset-password above — the review flagged

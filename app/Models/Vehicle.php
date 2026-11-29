@@ -35,6 +35,7 @@ class Vehicle extends Model
         'capacity_total',
         'is_active',
         'status',
+        'fare_class',
         'organization_id',
     ];
 

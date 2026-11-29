@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\VehicleRequest;
+use App\Models\FareClass;
 use App\Models\Organization;
 use App\Models\Vehicle;
 use App\Support\AdminContext;
@@ -35,6 +36,7 @@ class VehicleController extends Controller
         return view('vehicles.create', [
             'vehicle' => new Vehicle(['status' => 'active']),
             'organizations' => $this->organizationsFor($ctx),
+            'fareClasses' => FareClass::active(),
         ]);
     }
 
@@ -56,6 +58,7 @@ class VehicleController extends Controller
         return view('vehicles.edit', [
             'vehicle' => $vehicle,
             'organizations' => $this->organizationsFor($ctx),
+            'fareClasses' => FareClass::active(),
         ]);
     }
 
