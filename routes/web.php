@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\FareFixedFareController;
 use App\Http\Controllers\FareScheduleController;
+use App\Http\Controllers\RoutePlaceController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
@@ -83,6 +84,14 @@ Route::middleware('supabase.admin')->group(function () {
         Route::get('routes/{route}/geometry', [RouteGeometryController::class, 'edit'])->name('routes.geometry.edit');
         Route::put('routes/{route}/geometry', [RouteGeometryController::class, 'update'])->name('routes.geometry.update');
         Route::delete('routes/{route}/geometry', [RouteGeometryController::class, 'destroy'])->name('routes.geometry.destroy');
+        // Places along a route (barangays, villages, terminals) with their distance along the polyline.
+        Route::get('routes/{route}/places', [RoutePlaceController::class, 'index'])->whereUuid('route')->name('places.index');
+        Route::post('routes/{route}/places', [RoutePlaceController::class, 'store'])->whereUuid('route')->name('places.store');
+        Route::post('routes/{route}/places/recompute', [RoutePlaceController::class, 'recompute'])->whereUuid('route')->name('places.recompute');
+        Route::post('routes/{route}/places/terminals', [RoutePlaceController::class, 'terminals'])->whereUuid('route')->name('places.terminals');
+        Route::put('routes/{route}/places/{place}', [RoutePlaceController::class, 'update'])->whereUuid(['route', 'place'])->name('places.update');
+        Route::post('routes/{route}/places/{place}/visibility', [RoutePlaceController::class, 'visibility'])->whereUuid(['route', 'place'])->name('places.visibility');
+        Route::delete('routes/{route}/places/{place}', [RoutePlaceController::class, 'destroy'])->whereUuid(['route', 'place'])->name('places.destroy');
         Route::resource('schedules', TripScheduleController::class)->except(['show']);
         Route::resource('assignments', AssignmentController::class)->except(['show']);
         Route::resource('trips', TripController::class)->only(['index', 'show']);

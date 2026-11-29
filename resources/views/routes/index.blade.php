@@ -69,6 +69,10 @@
                                    class="btn btn-sm btn-outline-secondary" title="Edit polyline on map">
                                     <i class="bi bi-geo-alt"></i>
                                 </a>
+                                <a href="{{ route('places.index', $route) }}"
+                                   class="btn btn-sm btn-outline-secondary" title="Places and distances">
+                                    <i class="bi bi-pin-map"></i>
+                                </a>
                                 <a href="{{ route('routes.edit', $route) }}"
                                    class="btn btn-sm btn-outline-secondary" title="Edit">
                                     <i class="bi bi-pencil"></i>

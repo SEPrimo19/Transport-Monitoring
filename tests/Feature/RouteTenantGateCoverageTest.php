@@ -68,6 +68,9 @@ class RouteTenantGateCoverageTest extends TestCase
             ['routes.update'], ['routes.destroy'], ['routes.edit'],
             // Sub-resource routes declared apart from Route::resource('routes', ...).
             ['routes.geometry.edit'], ['routes.geometry.update'], ['routes.geometry.destroy'],
+            // Places along a route and their distances: declared apart from the routes resource too.
+            ['places.index'], ['places.store'], ['places.recompute'], ['places.terminals'],
+            ['places.update'], ['places.visibility'], ['places.destroy'],
             ['schedules.index'], ['schedules.store'], ['schedules.create'],
             ['schedules.update'], ['schedules.destroy'], ['schedules.edit'],
             ['assignments.index'], ['assignments.store'], ['assignments.create'],
