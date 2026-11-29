@@ -412,4 +412,31 @@ class FareScheduleAdminTest extends TestCase
         $this->assertSame('2.40', $s->per_km);
         $this->assertSame(['*'], $s->getGuarded());
     }
+
+    public function test_the_vehicle_admin_still_works_before_migration_052_is_applied(): void
+    {
+        Schema::drop('fare_classes');
+        Schema::table('vehicles', fn (Blueprint $b) => $b->dropColumn('fare_class'));
+        $vehicle = (string) Str::uuid();
+        DB::table('vehicles')->insert(['id' => $vehicle, 'organization_id' => $this->orgA, 'plate_number' => 'ABC-1234', 'status' => 'active', 'capacity_total' => 20]);
+        $this->actAs('org_admin', $this->orgA);
+
+        $this->get(route('vehicles.edit', $vehicle))->assertOk()->assertDontSee('Fare class');
+        $this->get(route('vehicles.create'))->assertOk();
+        $this->put(route('vehicles.update', $vehicle), ['plate_number' => 'ABC-1234', 'capacity_total' => 25, 'status' => 'active', 'fare_class' => 'modern_puj'])
+            ->assertSessionHasNoErrors();
+        $this->assertEquals(25, DB::table('vehicles')->where('id', $vehicle)->value('capacity_total'));
+    }
+
+    public function test_the_fares_pages_say_fares_are_not_set_up_yet_when_the_tables_are_missing(): void
+    {
+        Schema::drop('fare_classes');
+        Schema::drop('fare_schedules');
+        Schema::drop('fare_fixed_fares');
+        $this->actAs('org_admin', $this->orgA);
+
+        $this->get(route('fares.index'))->assertOk()->assertSee('Fares are not set up yet');
+        $this->actAs('super_admin', null);
+        $this->get(route('platform-fares.index'))->assertOk()->assertSee('Fares are not set up yet');
+    }
 }

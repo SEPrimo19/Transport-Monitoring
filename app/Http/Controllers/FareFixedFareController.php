@@ -23,6 +23,7 @@ class FareFixedFareController extends Controller
     public function create(AdminContext $ctx): View
     {
         abort_unless($ctx->isOrgAdmin(), 403);
+        FareClass::requireFareTables();
 
         return view('fares.fixed.create', $this->formData(new FareFixedFare));
     }
@@ -30,6 +31,7 @@ class FareFixedFareController extends Controller
     public function store(Request $request, AdminContext $ctx): RedirectResponse
     {
         abort_unless($ctx->isOrgAdmin(), 403);
+        FareClass::requireFareTables();
 
         return $this->save($request, $ctx, new FareFixedFare, 'was added');
     }
@@ -37,6 +39,7 @@ class FareFixedFareController extends Controller
     public function edit(AdminContext $ctx, string $fixed): View
     {
         abort_unless($ctx->isOrgAdmin(), 403);
+        FareClass::requireFareTables();
 
         return view('fares.fixed.edit', $this->formData($this->find($fixed)));
     }
@@ -44,6 +47,7 @@ class FareFixedFareController extends Controller
     public function update(Request $request, AdminContext $ctx, string $fixed): RedirectResponse
     {
         abort_unless($ctx->isOrgAdmin(), 403);
+        FareClass::requireFareTables();
 
         return $this->save($request, $ctx, $this->find($fixed), 'was updated');
     }
@@ -51,6 +55,7 @@ class FareFixedFareController extends Controller
     public function destroy(AdminContext $ctx, string $fixed): RedirectResponse
     {
         abort_unless($ctx->isOrgAdmin(), 403);
+        FareClass::requireFareTables();
         $this->find($fixed)->delete();
 
         return redirect()->route('fares.index')->with('status', 'Fixed fare removed.');
@@ -68,7 +73,7 @@ class FareFixedFareController extends Controller
 
         $fail = fn (string $field, string $msg) => back()->withInput()->withErrors([$field => $msg]);
 
-        if ($data['discounted_fare'] !== null && bccomp($data['discounted_fare'], $data['regular_fare'], 2) > 0) {
+        if ($data['discounted_fare'] !== null && FareRules::cmp($data['discounted_fare'], $data['regular_fare']) > 0) {
             return $fail('discounted_fare', 'The discounted fare cannot be more than the regular fare.');
         }
         // Org-scoped: only the admin's own routes exist for this query.

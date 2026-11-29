@@ -43,6 +43,7 @@
     </div>
 </div>
 
+@if (\App\Models\FareClass::available())
 <div class="mb-3">
     <label for="fare_class" class="form-label">Fare class</label>
     <select name="fare_class" id="fare_class" class="form-select @error('fare_class') is-invalid @enderror">
@@ -54,6 +55,7 @@
     @error('fare_class') <div class="invalid-feedback">{{ $message }}</div> @enderror
     <div class="form-text">Which fare schedule applies to this vehicle in the passenger fare calculator. Optional.</div>
 </div>
+@endif
 
 @if ($ctx->isSuperAdmin())
     <div class="mb-3">

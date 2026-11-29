@@ -44,6 +44,7 @@ class VehicleController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $data['status'] === 'active'; // mobile↔web alignment
+        $this->dropFareClassBeforeMigration052($data);
 
         // organization_id: for org_admin it is absent here and the trait stamps it;
         // for super_admin it comes from the validated selector.
@@ -66,6 +67,7 @@ class VehicleController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $data['status'] === 'active';
+        $this->dropFareClassBeforeMigration052($data);
 
         $vehicle->update($data);
 
@@ -100,6 +102,14 @@ class VehicleController extends Controller
 
         return redirect()->route('vehicles.index')
             ->with('status', "Vehicle \u{201C}{$vehicle->plate_number}\u{201D} was deleted.");
+    }
+
+    /** Before migration 052 vehicles has no fare_class column: never write it. */
+    private function dropFareClassBeforeMigration052(array &$data): void
+    {
+        if (! FareClass::available()) {
+            unset($data['fare_class']);
+        }
     }
 
     /** Org list for the super_admin tenant selector; org_admin doesn't choose. */

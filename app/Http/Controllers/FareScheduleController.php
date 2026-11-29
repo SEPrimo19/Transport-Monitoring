@@ -204,6 +204,7 @@ class FareScheduleController extends Controller
     private function authorizeTier(AdminContext $ctx): void
     {
         abort_unless($ctx->isOrgAdmin() || $ctx->isSuperAdmin(), 403);
+        FareClass::requireFareTables();
         $onPlatformRoute = str_starts_with((string) request()->route()?->getName(), 'platform-fares.');
         abort_unless($onPlatformRoute === $ctx->isSuperAdmin(), 403);
     }

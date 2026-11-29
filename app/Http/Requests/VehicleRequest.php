@@ -46,13 +46,16 @@ class VehicleRequest extends FormRequest
             ],
             'capacity_total' => ['required', 'integer', 'min:1', 'max:200'],
             'status' => ['required', Rule::in(Vehicle::STATUSES)],
+        ];
+
+        if (FareClass::available()) {
             // Optional fare class: an ACTIVE class from fare_classes, or the class the vehicle already has
             // (so saving other fields never fails because a class was retired since).
-            'fare_class' => ['nullable', 'string', Rule::in(array_merge(
+            $rules['fare_class'] = ['nullable', 'string', Rule::in(array_merge(
                 FareClass::active()->pluck('code')->all(),
                 array_filter([$this->route('vehicle')?->fare_class]),
-            ))],
-        ];
+            ))];
+        }
 
         if (app(AdminContext::class)->isSuperAdmin()) {
             $rules['organization_id'] = ['required', 'string', Rule::exists('organizations', 'id')];
