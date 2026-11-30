@@ -126,6 +126,7 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+    <script src="{{ asset('js/route-detour-trim.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const EXISTING = @json($points);          // [[lat,lng],...] or null
@@ -271,7 +272,7 @@
                 viaMarkers.forEach(m => { const ll = m.getLatLng(); coords.push([ll.lng, ll.lat]); });
                 coords.push([DEST.lng, DEST.lat]);
                 const path = coords.map(c => c[0] + ',' + c[1]).join(';');
-                const url = OSRM_BASE + '/route/v1/driving/' + path + '?overview=full&geometries=geojson&alternatives=false&steps=false';
+                const url = OSRM_BASE + '/route/v1/driving/' + path + '?overview=full&geometries=geojson&alternatives=false&steps=false&continue_straight=true';
 
                 genBtn.disabled = true;
                 const original = genBtn.innerHTML;
@@ -284,14 +285,25 @@
                         return;
                     }
                     const geo = data.routes[0].geometry.coordinates;   // [[lng,lat],...]
-                    const latlngs = geo.map(c => [c[1], c[0]]);        // -> [lat,lng]
+                    const raw = geo.map(c => [c[1], c[0]]);            // -> [lat,lng]
+                    // A via-point on a side street or the other carriageway makes the router drive
+                    // in and back out; cut those spurs and block loops, keep the through route.
+                    const trimmed = RouteDetourTrim.trim(raw);
+                    const latlngs = trimmed.points;
                     setRouteLine(latlngs);
                     map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
-                    genKm = data.routes[0].distance / 1000;
-                    genMin = Math.round(data.routes[0].duration / 60);
+                    const lenOf = pts => pts.reduce((a, p, k) => k ? a + RouteDetourTrim.meters(pts[k - 1], p) : 0, 0);
+                    const rawM = lenOf(raw), keptM = lenOf(latlngs);
+                    const keep = rawM > 0 ? keptM / rawM : 1;
+                    genKm = (data.routes[0].distance / 1000) * keep;
+                    genMin = Math.round((data.routes[0].duration / 60) * keep);
+                    const trimNote = trimmed.removedDetours
+                        ? ' <span class="text-warning-emphasis">Removed ' + trimmed.removedDetours + ' detour' +
+                          (trimmed.removedDetours > 1 ? 's' : '') + ' caused by a via-point off the main road. Check the line; move or delete the via-point if the road is still wrong.</span>'
+                        : '';
                     routeInfo.innerHTML = '<i class="bi bi-check-circle text-success me-1"></i>Generated along roads: <strong>' +
                         genKm.toFixed(1) + ' km</strong> · ~' + genMin + ' min · ' + latlngs.length +
-                        ' points. Review and Save. <span class="text-muted">(distance is accurate; duration is a car estimate — refine from real trips later.)</span>';
+                        ' points. Review and Save.' + trimNote + ' <span class="text-muted">(distance is accurate; duration is a car estimate — refine from real trips later.)</span>';
                     // Offer to write the metrics onto the route at Save time.
                     document.getElementById('apply-metrics-label').innerHTML =
                         'Also set route distance (<strong>' + genKm.toFixed(1) + ' km</strong>) &amp; duration (~' + genMin + ' min)';
