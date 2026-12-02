@@ -127,7 +127,7 @@
                         <i class="bi bi-info-circle me-2 mt-1"></i>
                         <div>
                             <strong>The driver must register in the app first.</strong>
-                            They install AMOEC Track and sign up (they start as a passenger). Then enter their
+                            They install Samar Go and sign up (they start as a passenger). Then enter their
                             exact email below to promote them to a driver in your organization.
                         </div>
                     </div>

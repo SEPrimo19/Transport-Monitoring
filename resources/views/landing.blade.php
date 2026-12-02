@@ -10,7 +10,7 @@
                 <div class="col-lg-6 reveal">
                     <span class="eyebrow"><i class="bi bi-broadcast-pin me-1"></i>Live bus tracking · Northern Samar</span>
                     <h1 class="display-4 fw-bold mt-3">Know where your bus is <span class="accent">before you leave.</span></h1>
-                    <p class="lead mt-3 mb-4">AMOEC Track shows passengers where their bus is and when it will arrive, helps drivers share their trip,
+                    <p class="lead mt-3 mb-4">Samar Go shows passengers where their bus is and when it will arrive, helps drivers share their trip,
                         and gives cooperatives one console to run the service.</p>
                     <div class="d-flex flex-wrap gap-2">
                         <a class="btn btn-warning btn-lg px-4 fw-semibold" id="heroDownload" href="#download" data-apk="{{ $app['apk_url'] }}" data-qr-download><i class="bi bi-android2 me-2"></i>Download Android app</a>
@@ -94,9 +94,9 @@
         <div class="container">
             <div class="row align-items-center gy-5">
                 <div class="col-lg-6 reveal">
-                    <h2 class="section-title">Why AMOEC Track</h2>
+                    <h2 class="section-title">Why Samar Go</h2>
                     <p>Waiting along the highway without knowing when the bus will come costs passengers time, and gives drivers and
-                        cooperatives no clear picture of the service. AMOEC Track fixes that with one system for everyone.</p>
+                        cooperatives no clear picture of the service. Samar Go fixes that with one system for everyone.</p>
                     <p>It was built for the buses that run between Allen, Calbayog and Catarman, and it is made so that any transport
                         cooperative can join: each cooperative sees only its own data.</p>
                     <ul class="list-unstyled check-list mt-3">
@@ -216,7 +216,7 @@
                     <div class="phone-scene" id="phoneScene">
                         <div class="phone" id="phone">
                             <div class="face front"><img id="phoneImg" src="{{ asset('images/landing/live.jpg') }}" alt="Live map with the closest bus, its distance and its arrival time" width="310" height="690"></div>
-                            <div class="face back"><img src="{{ asset('images/logo-white.svg') }}" alt="" width="96" height="96"><span>AMOEC Track</span></div>
+                            <div class="face back"><img src="{{ asset('images/logo-white.svg') }}" alt="" width="96" height="96"><span>Samar Go</span></div>
                             <div class="side side-l"></div><div class="side side-r"></div><div class="side side-t"></div><div class="side side-b"></div>
                         </div>
                     </div>
@@ -287,7 +287,7 @@
                     {{-- Shown by landing.js on iPhone and iPad: the app is Android only for now. --}}
                     <div class="ios-note" id="iosNote" hidden>
                         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-                        <span><strong>AMOEC Track is Android only for now.</strong> A version for iPhone is planned for later.
+                        <span><strong>Samar Go is Android only for now.</strong> A version for iPhone is planned for later.
                             Administrators can still sign in to the console from any browser.</span>
                     </div>
                     <p class="small opacity-75 mb-1">Checksum (SHA-256), to check the file is genuine:</p>
@@ -301,7 +301,7 @@
                         {{-- For visitors on a computer: scan to download on the phone. Hidden on phones, where it is no use. --}}
                         <div class="qr-box d-none d-md-flex">
                             <img src="{{ asset('images/landing/download-qr.svg') }}" width="132" height="132" loading="lazy"
-                                 alt="QR code that downloads the AMOEC Track Android app">
+                                 alt="QR code that downloads the Samar Go Android app">
                             <div><strong>On a computer?</strong><span>Point your phone camera at this code to download the app.</span></div>
                         </div>
                         <h3 class="h5 mb-3">Install in four steps</h3>
@@ -330,8 +330,8 @@
                     ['What happens when there is no signal?', 'Drivers’ phones keep saving their position and send it when the connection returns. Passengers see the last position and an estimated arrival time.'],
                     ['Is my location shared?', 'Passengers’ locations stay on the phone and are sent only inside a report you submit. Drivers share the bus location during a trip. See the Privacy page for the full list.'],
                     ['How do I report a problem?', 'Open Menu, tap Report misconduct, choose the bus and the issue, add a photo if you have one, and send it. You can follow it under My reports.'],
-                    ['Is there an iPhone app?', 'Not yet. AMOEC Track is Android only for now, and a version for iPhone is planned for later. Cooperative administrators can use the console from any browser.'],
-                    ['Can my cooperative use AMOEC Track?', 'Yes. The system is built for many cooperatives; each one sees only its own vehicles, drivers and reports. Use the contact link in the footer to ask.'],
+                    ['Is there an iPhone app?', 'Not yet. Samar Go is Android only for now, and a version for iPhone is planned for later. Cooperative administrators can use the console from any browser.'],
+                    ['Can my cooperative use Samar Go?', 'Yes. The system is built for many cooperatives; each one sees only its own vehicles, drivers and reports. Use the contact link in the footer to ask.'],
                 ];
             @endphp
             <div class="accordion faq" id="faqList">
@@ -360,7 +360,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="qr-frame mx-auto mb-3">
-                    <img src="{{ asset('images/landing/download-qr.svg') }}" alt="QR code that downloads the AMOEC Track Android app" width="240" height="240">
+                    <img src="{{ asset('images/landing/download-qr.svg') }}" alt="QR code that downloads the Samar Go Android app" width="240" height="240">
                 </div>
                 <p class="mb-1">Open the camera on your Android phone and point it at this code. The download starts on the phone.</p>
                 <p class="small text-muted mb-3">Version {{ $app['version'] }} &middot; {{ $app['apk_size'] }} &middot; {{ $app['min_android'] }}</p>
