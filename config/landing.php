@@ -13,13 +13,13 @@
 */
 
 return [
-    'version' => '1.1.16',
+    'version' => '1.2.0',
     'min_android' => 'Android 7.0 (API 24) or newer',
     'apk_size' => '43 MB',
-    'sha256' => '45764DFB5916FB77AD44C75F0300AE193A7B4B8D3C72C753F433514741172F75',
+    'sha256' => '4961B9F046EE15A76EDEA5492853FD35DBA2A62FEDA95F88E43FAC717EF0174C',
 
     'repo_url' => 'https://github.com/SEPrimo19/Transport-Monitoring',
-    'apk_url' => 'https://github.com/SEPrimo19/Transport-Monitoring/releases/latest/download/AMOEC-Track-release.apk',
+    'apk_url' => 'https://github.com/SEPrimo19/Transport-Monitoring/releases/latest/download/SamarGo-release.apk',
     'release_url' => 'https://github.com/SEPrimo19/Transport-Monitoring/releases/latest',
     'issues_url' => 'https://github.com/SEPrimo19/Transport-Monitoring/issues',
 
