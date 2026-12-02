@@ -263,7 +263,7 @@
                 @foreach ($web as [$img, $label])
                     <div class="col-md-6 reveal">
                         <figure class="browser tilt" data-tilt>
-                            <div class="browser-bar"><i></i><i></i><i></i><span>amoec-track-admin.onrender.com</span></div>
+                            <div class="browser-bar"><i></i><i></i><i></i><span>samar-go.onrender.com</span></div>
                             <img src="{{ asset('images/landing/'.$img.'.jpg') }}" alt="{{ $label }}" loading="lazy" width="1318" height="630">
                             <figcaption>{{ $label }}</figcaption>
                         </figure>

@@ -15,11 +15,11 @@
 #     eight unused tables in the Supabase public schema. See DEPLOYMENT.md.
 services:
   - type: web
-    name: amoec-track-admin
+    name: samar-go
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
-    # Closest Render region to Northern Samar; every request here crosses the
+    # Closest Render region to Samar Island; every request here crosses the
     # Pacific otherwise, on top of the Supabase round trip.
     region: singapore
     branch: main
@@ -31,7 +31,7 @@ services:
     envVars:
       # ── Application ──────────────────────────────────────────────────────
       - key: APP_NAME
-        value: AMOEC Track Admin
+        value: Samar Go Admin
 
       # Load-bearing, not cosmetic: AppServiceProvider calls
       # URL::forceScheme('https') only when the environment is production. On
