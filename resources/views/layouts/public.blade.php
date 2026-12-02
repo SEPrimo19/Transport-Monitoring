@@ -78,9 +78,8 @@
                         <img src="{{ asset('images/logo-white.svg') }}" alt="" width="34" height="34">
                         <strong>Samar Go</strong>
                     </div>
-                    <p class="small mb-1">A Transport Monitoring and Passenger Information System.</p>
-                    <p class="small opacity-75 mb-0">A capstone project of Group G23, Bachelor of Science in Information Technology,
-                        Northwest Samar State University.</p>
+                    <p class="small mb-1">Live vehicle tracking and passenger information for transport operators across Samar Island.</p>
+                    <p class="small opacity-75 mb-0">Built with Northwest Samar State University.</p>
                 </div>
                 <div class="col-6 col-lg-3">
                     <h2 class="h6">Explore</h2>

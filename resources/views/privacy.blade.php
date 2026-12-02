@@ -15,7 +15,7 @@
 
     <div class="container py-5">
         <article class="prose">
-            <p class="note">Samar Go is a student capstone project. This page describes how the system works today, in plain words.
+            <p class="note">This page describes how the system works today, in plain words.
                 It covers the Android app and the web administration console.</p>
 
             <h2>What we collect</h2>

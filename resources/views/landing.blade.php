@@ -8,7 +8,7 @@
         <div class="container position-relative">
             <div class="row align-items-center gy-5">
                 <div class="col-lg-6 reveal">
-                    <span class="eyebrow"><i class="bi bi-broadcast-pin me-1"></i>Live bus tracking · Northern Samar</span>
+                    <span class="eyebrow"><i class="bi bi-broadcast-pin me-1"></i>Live bus tracking · Samar Island</span>
                     <h1 class="display-4 fw-bold mt-3">Know where your bus is <span class="accent">before you leave.</span></h1>
                     <p class="lead mt-3 mb-4">Samar Go shows passengers where their bus is and when it will arrive, helps drivers share their trip,
                         and gives cooperatives one console to run the service.</p>

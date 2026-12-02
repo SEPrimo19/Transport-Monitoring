@@ -16,7 +16,7 @@
     {{-- Deliberately generic, not the tenant's name: sign-in happens BEFORE any
          organization is resolved, so there is no tenant to brand this page with.
          (config('app.name') is the deployment's own label and belongs after login.) --}}
-    <title>Sign in · Transport Monitoring</title>
+    <title>Sign in · Samar Go</title>
     <meta name="robots" content="noindex, nofollow">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -310,7 +310,7 @@
                      product, so announcing the mark too would just repeat it. --}}
                 <img src="{{ asset('images/logo-white.svg') }}" alt="" class="brand-logo mb-3"
                      width="80" height="80" decoding="async">
-                <h1 class="display-6 fw-bold mb-3">Transport Monitoring</h1>
+                <h1 class="display-6 fw-bold mb-3">Samar Go</h1>
                 {{-- No .opacity-75: it is an !important rule that would win over the
                      ink token and grey the copy back out against the light artwork. --}}
                 <p class="lead mb-4">
