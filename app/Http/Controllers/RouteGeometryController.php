@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RouteGeometryRequest;
 use App\Models\Route;
 use App\Models\RouteGeometry;
+use App\Support\RoutePlaceProjector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Map editor for a route's polyline (route_geometry). Belongs to the ORG-ADMIN
@@ -164,6 +168,8 @@ class RouteGeometryController extends Controller
             ],
         );
 
+        $this->recomputePlaces($route);
+
         if ($metrics !== null) {
             $route->update([
                 'distance_km' => $metrics['apply_distance_km'],
@@ -185,5 +191,20 @@ class RouteGeometryController extends Controller
 
         return redirect()->route('routes.index')
             ->with('status', "Polyline for \u{201C}{$route->code}\u{201D} was removed.");
+    }
+
+    /**
+     * Re-measure the route's places against the new polyline (fares feature). Never allowed to fail the
+     * polyline save: skipped when the fare tables are not there yet, and any error is logged and swallowed.
+     */
+    private function recomputePlaces(Route $route): void
+    {
+        try {
+            if (Schema::hasTable('route_places')) {
+                app(RoutePlaceProjector::class)->recomputeRoute($route->id);
+            }
+        } catch (Throwable $e) {
+            Log::warning('Route place distances were not recomputed after a polyline save.', ['route_id' => $route->id, 'error' => $e->getMessage()]);
+        }
     }
 }

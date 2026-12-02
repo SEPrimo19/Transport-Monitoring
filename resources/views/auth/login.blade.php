@@ -345,7 +345,7 @@
                     {{-- Mirrors the hero badge for small screens, where the hero is hidden. --}}
                     {{-- Named here, unlike the hero copy: below `lg` the hero is hidden,
                          so this mark is the only branding on screen. --}}
-                    <img src="{{ asset('images/amoec-logo.png') }}" alt="AMOEC Track"
+                    <img src="{{ asset('images/amoec-logo.png') }}" alt="Samar Go"
                          class="brand-logo mb-1 d-lg-none" width="88" height="88" decoding="async">
                     {{-- "Welcome", not "Welcome back": this page greets first-time admins
                          and anyone the free instance signed out while it slept, neither of

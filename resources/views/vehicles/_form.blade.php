@@ -43,6 +43,20 @@
     </div>
 </div>
 
+@if (\App\Models\FareClass::available())
+<div class="mb-3">
+    <label for="fare_class" class="form-label">Fare class</label>
+    <select name="fare_class" id="fare_class" class="form-select @error('fare_class') is-invalid @enderror">
+        <option value="">Not set</option>
+        @foreach ($fareClasses as $class)
+            <option value="{{ $class->code }}" @selected(old('fare_class', $vehicle->fare_class) === $class->code)>{{ $class->label }}</option>
+        @endforeach
+    </select>
+    @error('fare_class') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <div class="form-text">Which fare schedule applies to this vehicle in the passenger fare calculator. Optional.</div>
+</div>
+@endif
+
 @if ($ctx->isSuperAdmin())
     <div class="mb-3">
         <label for="organization_id" class="form-label">Organization <span class="text-danger">*</span></label>

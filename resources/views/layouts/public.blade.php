@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'AMOEC Track · Know where your bus is before you leave')</title>
-    <meta name="description" content="@yield('description', 'AMOEC Track shows passengers where their bus is and when it will arrive, helps drivers share their trip, and gives cooperatives a console to run the service.')">
+    <title>@yield('title', 'Samar Go · Know where your bus is before you leave')</title>
+    <meta name="description" content="@yield('description', 'Samar Go shows passengers where their bus is and when it will arrive, helps drivers share their trip, and gives cooperatives a console to run the service.')">
     <meta name="theme-color" content="#165935">
-    <meta property="og:title" content="AMOEC Track">
+    <meta property="og:title" content="Samar Go">
     <meta property="og:description" content="Know where your bus is before you leave. Live bus tracking for passengers, drivers and cooperatives.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="{{ asset('images/landing/live.jpg') }}">
@@ -40,7 +40,7 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}">
                 <img src="{{ asset('images/logo-white.svg') }}" alt="" width="34" height="34">
-                <span>AMOEC Track</span>
+                <span>Samar Go</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
                     aria-controls="navMenu" aria-expanded="false" aria-label="Open the menu">
@@ -76,7 +76,7 @@
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center gap-2 mb-2">
                         <img src="{{ asset('images/logo-white.svg') }}" alt="" width="34" height="34">
-                        <strong>AMOEC Track</strong>
+                        <strong>Samar Go</strong>
                     </div>
                     <p class="small mb-1">A Transport Monitoring and Passenger Information System.</p>
                     <p class="small opacity-75 mb-0">A capstone project of Group G23, Bachelor of Science in Information Technology,
@@ -105,7 +105,7 @@
                 </div>
             </div>
             <hr class="border-light opacity-25 my-4">
-            <p class="small opacity-75 mb-0">&copy; {{ date('Y') }} AMOEC Track. Version {{ $app['version'] }}.</p>
+            <p class="small opacity-75 mb-0">&copy; {{ date('Y') }} Samar Go. Version {{ $app['version'] }}.</p>
         </div>
     </footer>
 

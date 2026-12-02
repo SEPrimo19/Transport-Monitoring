@@ -5,9 +5,13 @@ use App\Http\Controllers\AdminActivityController;
 use App\Http\Controllers\DriverPerformanceController;
 use App\Http\Controllers\DriverProfileController;
 use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\FareFixedFareController;
+use App\Http\Controllers\FareScheduleController;
+use App\Http\Controllers\RoutePlaceController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
@@ -80,10 +84,36 @@ Route::middleware('supabase.admin')->group(function () {
         Route::get('routes/{route}/geometry', [RouteGeometryController::class, 'edit'])->name('routes.geometry.edit');
         Route::put('routes/{route}/geometry', [RouteGeometryController::class, 'update'])->name('routes.geometry.update');
         Route::delete('routes/{route}/geometry', [RouteGeometryController::class, 'destroy'])->name('routes.geometry.destroy');
+        // Places along a route (barangays, villages, terminals) with their distance along the polyline.
+        Route::get('routes/{route}/places', [RoutePlaceController::class, 'index'])->whereUuid('route')->name('places.index');
+        Route::post('routes/{route}/places', [RoutePlaceController::class, 'store'])->whereUuid('route')->name('places.store');
+        Route::post('routes/{route}/places/recompute', [RoutePlaceController::class, 'recompute'])->whereUuid('route')->name('places.recompute');
+        Route::post('routes/{route}/places/terminals', [RoutePlaceController::class, 'terminals'])->whereUuid('route')->name('places.terminals');
+        Route::put('routes/{route}/places/{place}', [RoutePlaceController::class, 'update'])->whereUuid(['route', 'place'])->name('places.update');
+        Route::post('routes/{route}/places/{place}/visibility', [RoutePlaceController::class, 'visibility'])->whereUuid(['route', 'place'])->name('places.visibility');
+        Route::delete('routes/{route}/places/{place}', [RoutePlaceController::class, 'destroy'])->whereUuid(['route', 'place'])->name('places.destroy');
         Route::resource('schedules', TripScheduleController::class)->except(['show']);
         Route::resource('assignments', AssignmentController::class)->except(['show']);
         Route::resource('trips', TripController::class)->only(['index', 'show']);
         Route::resource('reports', ReportController::class)->only(['index', 'show', 'update']);
+
+        // Official community (ground) posts for the admin's OWN organization. Tenant tier only.
+        Route::get('community-reports/create', [CommunityReportController::class, 'create'])->name('community-reports.create');
+        Route::post('community-reports', [CommunityReportController::class, 'store'])->name('community-reports.store');
+
+        // Fares: this organization's own fare schedules and fixed fares. org_admin only; the controllers
+        // also refuse a row of another organization (404) and the reference scope.
+        Route::get('fares', [FareScheduleController::class, 'index'])->name('fares.index');
+        Route::get('fares/create', [FareScheduleController::class, 'create'])->name('fares.create');
+        Route::post('fares', [FareScheduleController::class, 'store'])->name('fares.store');
+        Route::get('fares/{fare}/edit', [FareScheduleController::class, 'edit'])->whereUuid('fare')->name('fares.edit');
+        Route::put('fares/{fare}', [FareScheduleController::class, 'update'])->whereUuid('fare')->name('fares.update');
+        Route::post('fares/{fare}/end', [FareScheduleController::class, 'end'])->whereUuid('fare')->name('fares.end');
+        Route::get('fares/fixed/create', [FareFixedFareController::class, 'create'])->name('fares.fixed.create');
+        Route::post('fares/fixed', [FareFixedFareController::class, 'store'])->name('fares.fixed.store');
+        Route::get('fares/fixed/{fixed}/edit', [FareFixedFareController::class, 'edit'])->whereUuid('fixed')->name('fares.fixed.edit');
+        Route::put('fares/fixed/{fixed}', [FareFixedFareController::class, 'update'])->whereUuid('fixed')->name('fares.fixed.update');
+        Route::delete('fares/fixed/{fixed}', [FareFixedFareController::class, 'destroy'])->whereUuid('fixed')->name('fares.fixed.destroy');
 
         // One box over all eight tenant screens. INSIDE this group on purpose: it reads
         // every tenant table at once, so it belongs behind the same gate as the screens
@@ -113,6 +143,11 @@ Route::middleware('supabase.admin')->group(function () {
             ->name('notifications.pending');
     }); // end tenant.admin
 
+    // Remove a community post. Both tiers: an org_admin reaches only their own organization's official
+    // posts (the model's organization scope answers 404 for anything else), a super_admin any post.
+    Route::delete('community-reports/{report}', [CommunityReportController::class, 'destroy'])
+        ->whereUuid('report')->name('community-reports.destroy');
+
     // Account-administration history. Deliberately in NEITHER tier group: both roles may
     // open it and the SCOPE differs rather than the access -- an org_admin reads their own
     // cooperative's events, a super_admin reads platform-tier ones only. Enforced by
@@ -139,6 +174,25 @@ Route::middleware('supabase.admin')->group(function () {
 
     // Platform tier — super_admin ONLY. Tenants are never deleted (suspend instead).
     Route::middleware('super.admin')->group(function () {
+        // Community (ground) report moderation. The page never shows who posted; block/unblock act on
+        // the hidden author of the chosen post.
+        Route::get('community-reports', [CommunityReportController::class, 'index'])->name('community-reports.index');
+        Route::post('community-reports/{report}/clear-flags', [CommunityReportController::class, 'clearFlags'])
+            ->whereUuid('report')->name('community-reports.clear-flags');
+        Route::post('community-reports/{report}/block', [CommunityReportController::class, 'block'])
+            ->whereUuid('report')->name('community-reports.block');
+        Route::post('community-reports/{report}/unblock', [CommunityReportController::class, 'unblock'])
+            ->whereUuid('report')->name('community-reports.unblock');
+
+        // Fare schedules, platform tier: the REFERENCE scope (organization null, never confirmed) and any
+        // organization's schedules, including entering one on an organization's behalf.
+        Route::get('platform-fares', [FareScheduleController::class, 'index'])->name('platform-fares.index');
+        Route::get('platform-fares/create', [FareScheduleController::class, 'create'])->name('platform-fares.create');
+        Route::post('platform-fares', [FareScheduleController::class, 'store'])->name('platform-fares.store');
+        Route::get('platform-fares/{fare}/edit', [FareScheduleController::class, 'edit'])->whereUuid('fare')->name('platform-fares.edit');
+        Route::put('platform-fares/{fare}', [FareScheduleController::class, 'update'])->whereUuid('fare')->name('platform-fares.update');
+        Route::post('platform-fares/{fare}/end', [FareScheduleController::class, 'end'])->whereUuid('fare')->name('platform-fares.end');
+
         Route::resource('organizations', OrganizationController::class)
             ->only(['index', 'create', 'store', 'edit', 'update']);
 

@@ -70,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
             // logo; a super_admin has no single org, so it reads "Super Admin" with
             // a platform mark (no org logo).
             $isSuper = $ctx->isSuperAdmin();
-            $label = $isSuper ? 'Super Admin' : ($org?->name ?: config('app.name', 'AMOEC Admin'));
+            $label = $isSuper ? 'Super Admin' : ($org?->name ?: config('app.name', 'Samar Go Admin'));
 
             // Two-letter monogram fallback when there's no logo image.
             $initials = collect(preg_split('/\s+/', trim($label)) ?: [])

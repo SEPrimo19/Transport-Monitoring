@@ -38,8 +38,11 @@ class RouteTenantGateCoverageTest extends TestCase
      *   IS NULL), per migration 037. A tier gate would have to pick one and lock the
      *   other out, so the line is drawn by AccountAdminEvent::scopeVisibleTo instead
      *   and pinned by AdminActivityVisibilityTest.
+     * - community-reports.destroy: an org_admin removes their own organization's official
+     *   post, a super_admin any post. The line is drawn by the model's organization scope
+     *   (404 for a foreign post), pinned by CommunityReportModerationTest.
      */
-    private const TIER_FREE = ['dashboard', 'account.edit', 'account.update', 'activity.index'];
+    private const TIER_FREE = ['dashboard', 'account.edit', 'account.update', 'activity.index', 'community-reports.destroy'];
 
     /**
      * Every tenant-data route: org_admin only. A super_admin reaching any of these
@@ -65,6 +68,9 @@ class RouteTenantGateCoverageTest extends TestCase
             ['routes.update'], ['routes.destroy'], ['routes.edit'],
             // Sub-resource routes declared apart from Route::resource('routes', ...).
             ['routes.geometry.edit'], ['routes.geometry.update'], ['routes.geometry.destroy'],
+            // Places along a route and their distances: declared apart from the routes resource too.
+            ['places.index'], ['places.store'], ['places.recompute'], ['places.terminals'],
+            ['places.update'], ['places.visibility'], ['places.destroy'],
             ['schedules.index'], ['schedules.store'], ['schedules.create'],
             ['schedules.update'], ['schedules.destroy'], ['schedules.edit'],
             ['assignments.index'], ['assignments.store'], ['assignments.create'],
@@ -72,6 +78,11 @@ class RouteTenantGateCoverageTest extends TestCase
             ['trips.index'], ['trips.show'],
             ['reports.index'], ['reports.show'], ['reports.update'],
             ['notifications.pending'],
+            // Official community posts for the admin's own organization.
+            ['community-reports.create'], ['community-reports.store'],
+            // An organization's own fare schedules and fixed fares.
+            ['fares.index'], ['fares.create'], ['fares.store'], ['fares.edit'], ['fares.update'], ['fares.end'],
+            ['fares.fixed.create'], ['fares.fixed.store'], ['fares.fixed.edit'], ['fares.fixed.update'], ['fares.fixed.destroy'],
             // Reads every tenant table at once, so it belongs behind the same gate as
             // all eight screens it searches.
             ['search'],
@@ -108,6 +119,12 @@ class RouteTenantGateCoverageTest extends TestCase
             ['organizations.index'], ['organizations.store'], ['organizations.create'],
             ['organizations.update'], ['organizations.edit'],
             ['onboarding.create'], ['onboarding.store'],
+            // Community report moderation: the page and its flag/block actions.
+            ['community-reports.index'], ['community-reports.clear-flags'],
+            ['community-reports.block'], ['community-reports.unblock'],
+            // Fare schedules, platform tier (reference scope and on behalf of an organization).
+            ['platform-fares.index'], ['platform-fares.create'], ['platform-fares.store'],
+            ['platform-fares.edit'], ['platform-fares.update'], ['platform-fares.end'],
             ['org-admins.index'], ['org-admins.store'], ['org-admins.create'], ['org-admins.destroy'],
             // Sub-resource routes declared apart from the org-admins resource, mirroring
             // drivers.login.store / drivers.reset-password above — the review flagged

@@ -1,21 +1,21 @@
 {{-- Public privacy page. Written from how the system really works; keep it in step with the code when data handling changes. --}}
 @extends('layouts.public')
 
-@section('title', 'Privacy · AMOEC Track')
-@section('description', 'What AMOEC Track collects, why, who can see it, where it is stored and how long it is kept.')
+@section('title', 'Privacy · Samar Go')
+@section('description', 'What Samar Go collects, why, who can see it, where it is stored and how long it is kept.')
 @section('navclass', 'show-bg')
 
 @section('content')
     <header class="page-head">
         <div class="container">
             <h1 class="display-6 fw-bold mb-2">Privacy</h1>
-            <p class="mb-0 opacity-75">How AMOEC Track handles your information. Last updated {{ $app['privacy_updated'] }}.</p>
+            <p class="mb-0 opacity-75">How Samar Go handles your information. Last updated {{ $app['privacy_updated'] }}.</p>
         </div>
     </header>
 
     <div class="container py-5">
         <article class="prose">
-            <p class="note">AMOEC Track is a student capstone project. This page describes how the system works today, in plain words.
+            <p class="note">Samar Go is a student capstone project. This page describes how the system works today, in plain words.
                 It covers the Android app and the web administration console.</p>
 
             <h2>What we collect</h2>

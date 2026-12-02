@@ -28,7 +28,7 @@
             }
         } catch (e) {}
     </script>
-    <title>@yield('title', 'Dashboard') · {{ config('app.name', 'AMOEC Admin') }}</title>
+    <title>@yield('title', 'Dashboard') · {{ config('app.name', 'Samar Go Admin') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     @php
@@ -54,7 +54,7 @@
     @endphp
     <style>
         /* ==========================================================
-           AMOEC Track — admin console design layer
+           Samar Go — admin console design layer
            Everything here is plain CSS over CDN Bootstrap 5.3 (no
            build step). Primary actions/accents are re-themed through
            Bootstrap's own --bs-btn-* and --bs-border-radius-* CSS variable
@@ -658,9 +658,9 @@
                 @if (! empty($orgLogoUrl))
                     <img src="{{ $orgLogoUrl }}" alt="{{ $brandLabel }} logo" class="brand-logo">
                 @else
-                    <span class="brand-mark">{{ $brandMark ?? Str::substr(config('app.name', 'AMOEC Admin'), 0, 2) }}</span>
+                    <span class="brand-mark">{{ $brandMark ?? Str::substr(config('app.name', 'Samar Go Admin'), 0, 2) }}</span>
                 @endif
-                <strong class="text-truncate brand-wordmark">{{ $brandLabel ?? config('app.name', 'AMOEC Admin') }}</strong>
+                <strong class="text-truncate brand-wordmark">{{ $brandLabel ?? config('app.name', 'Samar Go Admin') }}</strong>
                 {{-- The collapse control belongs to the sidebar, so it lives in the sidebar:
                      it is the one thing on screen that is still there, and still means the
                      same thing, in both states. md and up only -- below that the sidebar is
@@ -705,8 +705,18 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link @yield('nav_platform_fares')" href="{{ route('platform-fares.index') }}">
+                            <i class="bi bi-cash-coin me-2"></i><span class="nav-label">Fare schedules</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link @yield('nav_onboarding')" href="{{ route('onboarding.create') }}">
                             <i class="bi bi-rocket-takeoff me-2"></i><span class="nav-label">Onboard co-op</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @yield('nav_community_reports')" href="{{ route('community-reports.index') }}">
+                            <i class="bi bi-chat-square-text me-2"></i><span class="nav-label">Community reports</span>
                         </a>
                     </li>
                 @endif
@@ -755,6 +765,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link @yield('nav_fares')" href="{{ route('fares.index') }}">
+                        <i class="bi bi-cash-coin me-2"></i><span class="nav-label">Fares</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link @yield('nav_assignments')" href="{{ route('assignments.index') }}">
                         <i class="bi bi-clipboard-check me-2"></i><span class="nav-label">Assignments</span>
                     </a>
@@ -779,6 +794,11 @@
                 <li class="nav-item">
                     <a class="nav-link @yield('nav_reports')" href="{{ route('reports.index') }}">
                         <i class="bi bi-flag me-2"></i><span class="nav-label">Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @yield('nav_community_reports')" href="{{ route('community-reports.create') }}">
+                        <i class="bi bi-megaphone me-2"></i><span class="nav-label">Official posts</span>
                     </a>
                 </li>
                     <li class="nav-section-label">Settings</li>
