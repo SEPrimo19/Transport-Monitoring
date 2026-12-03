@@ -25,4 +25,4 @@ jobs:
         run: |
           curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 \
             --output /dev/null --write-out "HTTP %{http_code} in %{time_total}s\n" \
-            https://amoec-track-admin.onrender.com/up
+            https://samar-go.onrender.com/up
