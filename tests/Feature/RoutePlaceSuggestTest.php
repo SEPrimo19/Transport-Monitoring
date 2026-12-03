@@ -269,4 +269,20 @@ class RoutePlaceSuggestTest extends TestCase
         $noLine = $this->route($this->orgA, 'A-3', $this->termA, $this->termB);
         $this->get(route('places.index', $noLine))->assertOk()->assertDontSee('Suggest places from OpenStreetMap');
     }
+
+    public function test_places_page_has_a_click_map_with_the_polyline_and_places(): void
+    {
+        $this->actAs('org_admin', $this->orgA);
+        $this->place($this->routeA, 'Barangay <Uno>', 5000, ['latitude' => 12.05]);
+
+        $html = $this->get(route('places.index', $this->routeA))->assertOk()
+            ->assertSee('id="place-map"', false)
+            ->assertSee('id="place-lat"', false)
+            ->getContent();
+        $this->assertStringContainsString('data-polyline=',$html);
+        $this->assertStringNotContainsString('Barangay <Uno>', $html, 'names in the map data are escaped, never raw');
+
+        $noLine = $this->route($this->orgA, 'A-3', $this->termA, $this->termB);
+        $this->get(route('places.index', $noLine))->assertOk()->assertDontSee('id="place-map"', false);
+    }
 }

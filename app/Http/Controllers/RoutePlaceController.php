@@ -38,6 +38,7 @@ class RoutePlaceController extends Controller
             'route' => $route,
             'places' => RoutePlace::query()->where('route_id', $route->id)->orderBy('distance_m')->orderBy('name')->get(),
             'hasPolyline' => $polyline !== null,
+            'polyline' => $polyline,
             'lengthM' => $length,
             'mismatch' => $mismatch,
         ]);

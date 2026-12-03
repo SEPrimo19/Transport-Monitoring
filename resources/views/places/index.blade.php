@@ -103,18 +103,22 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
                 <h2 class="h6">Add a place</h2>
+                <p class="text-muted small">Click the map to drop a pin, then type the name. Drag the pin to fine-tune. Green dots are the places already on the route.</p>
+                <div id="place-map" class="rounded border mb-3" style="height: 380px;"
+                     data-polyline="{{ json_encode($polyline) }}"
+                     data-places="{{ json_encode($places->map(fn ($p) => ['n' => $p->name, 'la' => $p->latitude, 'ln' => $p->longitude, 'k' => $p->kind])->values()) }}"></div>
                 <form method="POST" action="{{ route('places.store', $route) }}" class="row g-2 align-items-start" novalidate>
                     @csrf
                     <div class="col-12 col-md-5">
-                        <input type="text" name="name" value="{{ old('name') }}" maxlength="120" placeholder="Name" class="form-control @error('name') is-invalid @enderror" aria-label="Name">
+                        <input type="text" name="name" id="place-name" value="{{ old('name') }}" maxlength="120" placeholder="Name" class="form-control @error('name') is-invalid @enderror" aria-label="Name">
                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-6 col-md-3">
-                        <input type="text" name="latitude" value="{{ old('latitude') }}" placeholder="Latitude" class="form-control @error('latitude') is-invalid @enderror" aria-label="Latitude">
+                        <input type="text" name="latitude" id="place-lat" value="{{ old('latitude') }}" placeholder="Latitude" class="form-control @error('latitude') is-invalid @enderror" aria-label="Latitude">
                         @error('latitude')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-6 col-md-3">
-                        <input type="text" name="longitude" value="{{ old('longitude') }}" placeholder="Longitude" class="form-control @error('longitude') is-invalid @enderror" aria-label="Longitude">
+                        <input type="text" name="longitude" id="place-lng" value="{{ old('longitude') }}" placeholder="Longitude" class="form-control @error('longitude') is-invalid @enderror" aria-label="Longitude">
                         @error('longitude')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-12 col-md-1"><button type="submit" class="btn btn-primary w-100">Add</button></div>
@@ -124,3 +128,64 @@
         </div>
     @endif
 @endsection
+
+@if ($hasPolyline)
+    @push('head')
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+    @endpush
+
+    @push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const el = document.getElementById('place-map');
+                const latEl = document.getElementById('place-lat');
+                const lngEl = document.getElementById('place-lng');
+                const nameEl = document.getElementById('place-name');
+                if (!el || !latEl || !lngEl) return;
+
+                const line = JSON.parse(el.dataset.polyline);
+                const places = JSON.parse(el.dataset.places);
+                const map = L.map(el);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+                const route = L.polyline(line, { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(map);
+                map.fitBounds(route.getBounds(), { padding: [20, 20] });
+
+                places.forEach(function (p) {
+                    L.circleMarker([p.la, p.ln], {
+                        radius: p.k === 'terminal' ? 7 : 5, color: '#fff', weight: 1.5,
+                        fillColor: p.k === 'terminal' ? '#dc2626' : '#16a34a', fillOpacity: 1
+                    }).bindTooltip(p.n).addTo(map);
+                });
+
+                let marker = null;
+                const round6 = function (n) { return Math.round(n * 1e6) / 1e6; };
+                function write(lat, lng) { latEl.value = round6(lat); lngEl.value = round6(lng); }
+                function setPin(lat, lng) {
+                    if (marker) {
+                        marker.setLatLng([lat, lng]);
+                    } else {
+                        marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                        marker.on('dragend', function () { const p = marker.getLatLng(); write(p.lat, p.lng); });
+                    }
+                }
+                const la0 = parseFloat(latEl.value), ln0 = parseFloat(lngEl.value);
+                if (!isNaN(la0) && !isNaN(ln0)) setPin(la0, ln0);
+
+                map.on('click', function (e) {
+                    setPin(e.latlng.lat, e.latlng.lng);
+                    write(e.latlng.lat, e.latlng.lng);
+                    if (nameEl && nameEl.value === '') nameEl.focus();
+                });
+                function fromInputs() {
+                    const la = parseFloat(latEl.value), ln = parseFloat(lngEl.value);
+                    if (!isNaN(la) && !isNaN(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) setPin(la, ln);
+                }
+                latEl.addEventListener('change', fromInputs);
+                lngEl.addEventListener('change', fromInputs);
+            });
+        </script>
+    @endpush
+@endif
