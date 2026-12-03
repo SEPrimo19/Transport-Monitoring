@@ -89,6 +89,9 @@ Route::middleware('supabase.admin')->group(function () {
         Route::post('routes/{route}/places', [RoutePlaceController::class, 'store'])->whereUuid('route')->name('places.store');
         Route::post('routes/{route}/places/recompute', [RoutePlaceController::class, 'recompute'])->whereUuid('route')->name('places.recompute');
         Route::post('routes/{route}/places/terminals', [RoutePlaceController::class, 'terminals'])->whereUuid('route')->name('places.terminals');
+        Route::post('routes/{route}/places/suggest', [RoutePlaceController::class, 'suggest'])->whereUuid('route')->name('places.suggest');
+        Route::post('routes/{route}/places/import', [RoutePlaceController::class, 'import'])->whereUuid('route')->name('places.import');
+        Route::post('routes/{route}/places/reverse', [RoutePlaceController::class, 'reverse'])->whereUuid('route')->name('places.reverse');
         Route::put('routes/{route}/places/{place}', [RoutePlaceController::class, 'update'])->whereUuid(['route', 'place'])->name('places.update');
         Route::post('routes/{route}/places/{place}/visibility', [RoutePlaceController::class, 'visibility'])->whereUuid(['route', 'place'])->name('places.visibility');
         Route::delete('routes/{route}/places/{place}', [RoutePlaceController::class, 'destroy'])->whereUuid(['route', 'place'])->name('places.destroy');

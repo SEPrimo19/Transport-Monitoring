@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FareClass;
 use App\Models\Route;
 use App\Models\RoutePlace;
+use App\Support\OsmPlaceSuggester;
 use App\Support\RoutePlaceProjector;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -151,6 +152,113 @@ class RoutePlaceController extends Controller
         return redirect()->route('places.index', $route)->with('status', $created > 0
             ? "Added {$created} terminal ".($created === 1 ? 'place' : 'places').' and pinned the terminals to the route ends.'
             : 'Terminals are already in place and pinned to the route ends.');
+    }
+
+    /** Preview of OpenStreetMap places near the route. Nothing is saved until the admin ticks and imports. */
+    public function suggest(Route $route, RoutePlaceProjector $projector, OsmPlaceSuggester $osm): View|RedirectResponse
+    {
+        FareClass::requireFareTables();
+        $result = $this->osmCandidates($route, $projector, $osm);
+        if (is_string($result)) {
+            return redirect()->route('places.index', $route)->with('error', $result);
+        }
+
+        return view('places.suggest', ['route' => $route, 'candidates' => $result, 'corridorM' => OsmPlaceSuggester::CORRIDOR_M]);
+    }
+
+    public function import(Request $request, Route $route, RoutePlaceProjector $projector, OsmPlaceSuggester $osm): RedirectResponse
+    {
+        FareClass::requireFareTables();
+        $picked = array_map('strval', (array) $request->input('pick', []));
+        if ($picked === []) {
+            return redirect()->route('places.index', $route)->with('error', 'Nothing was ticked, so nothing was imported.');
+        }
+        $result = $this->osmCandidates($route, $projector, $osm);
+        if (is_string($result)) {
+            return redirect()->route('places.index', $route)->with('error', $result);
+        }
+
+        $added = 0;
+        foreach ($result as $c) {
+            if (! in_array((string) $c['id'], $picked, true) || $this->nameTaken($route, $c['name'], null)) {
+                continue;
+            }
+            (new RoutePlace)->forceFill([
+                'route_id' => $route->id,
+                'organization_id' => $route->organization_id,
+                'name' => $c['name'],
+                'latitude' => $c['latitude'],
+                'longitude' => $c['longitude'],
+                'distance_m' => $c['distance_m'],
+                'kind' => 'place',
+                'is_hidden' => false,
+                'source' => 'osm',
+            ])->save();
+            $added++;
+        }
+
+        return redirect()->route('places.index', $route)->with('status', $added > 0
+            ? "Imported {$added} ".($added === 1 ? 'place' : 'places').' from OpenStreetMap.'
+            : 'Nothing new to import: those places were already on the route.');
+    }
+
+    /** Copy this route's places onto the opposite-direction route, distances measured on its own polyline. */
+    public function reverse(Route $route, RoutePlaceProjector $projector): RedirectResponse
+    {
+        FareClass::requireFareTables();
+        $back = $route->origin_terminal_id && $route->destination_terminal_id
+            ? Route::query()->where('id', '!=', $route->id)
+                ->where('origin_terminal_id', $route->destination_terminal_id)
+                ->where('destination_terminal_id', $route->origin_terminal_id)
+                ->orderBy('code')->first()
+            : null;
+        if (! $back) {
+            return redirect()->route('places.index', $route)->with('error', 'No reverse route found. It needs the opposite direction, with this route\'s terminals swapped.');
+        }
+        $polyline = $projector->polylineOf($back->id);
+        if ($polyline === null) {
+            return redirect()->route('places.index', $route)->with('error', "The reverse route {$back->code} has no polyline yet. Draw it first.");
+        }
+
+        $copied = 0;
+        DB::transaction(function () use ($route, $back, $polyline, $projector, &$copied) {
+            $projector->ensureTerminals($back);
+            $places = RoutePlace::query()->where('route_id', $route->id)->where('kind', '!=', 'terminal')->orderBy('distance_m')->get();
+            foreach ($places as $p) {
+                if ($this->nameTaken($back, $p->name, null)) {
+                    continue;
+                }
+                (new RoutePlace)->forceFill([
+                    'route_id' => $back->id,
+                    'organization_id' => $back->organization_id,
+                    'name' => $p->name,
+                    'latitude' => $p->latitude,
+                    'longitude' => $p->longitude,
+                    'distance_m' => $projector->distanceAlong($polyline, $p->latitude, $p->longitude),
+                    'kind' => 'place',
+                    'is_hidden' => $p->is_hidden,
+                    'source' => $p->source,
+                ])->save();
+                $copied++;
+            }
+        });
+
+        return redirect()->route('places.index', $back)->with('status', "Copied {$copied} ".($copied === 1 ? 'place' : 'places')." from {$route->code}. Terminals are pinned to the ends.");
+    }
+
+    /** Candidates, or an error message string when the route has no polyline or OpenStreetMap is unreachable. */
+    private function osmCandidates(Route $route, RoutePlaceProjector $projector, OsmPlaceSuggester $osm): array|string
+    {
+        $polyline = $projector->polylineOf($route->id);
+        if ($polyline === null) {
+            return 'This route has no polyline yet, so nearby places cannot be worked out. Draw it first.';
+        }
+        $existing = DB::table('route_places')->where('route_id', $route->id)->get(['name', 'kind', 'latitude', 'longitude'])->all();
+        try {
+            return $osm->suggest($route->id, $polyline, $existing);
+        } catch (\RuntimeException $e) {
+            return 'OpenStreetMap did not answer in time (it is a free public service and is sometimes busy). Nothing was changed. Try again in a minute, or add places by hand.';
+        }
     }
 
     private function nameTaken(Route $route, string $name, ?string $exceptId): bool

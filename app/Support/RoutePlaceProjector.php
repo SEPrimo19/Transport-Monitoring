@@ -20,9 +20,19 @@ class RoutePlaceProjector
     /** Metres from the start of the polyline to the point on it nearest to (lat, lng), clamped to 0..length. */
     public function distanceAlong(array $polyline, float $lat, float $lng): int
     {
+        return $this->locate($polyline, $lat, $lng)[0];
+    }
+
+    /**
+     * Where a point falls against the polyline: [metres along it (0..length), metres from it to the nearest point].
+     *
+     * @return array{0: int, 1: float}
+     */
+    public function locate(array $polyline, float $lat, float $lng): array
+    {
         $n = count($polyline);
         if ($n < 2) {
-            return 0;
+            return [0, INF];
         }
 
         $cum = 0.0;
@@ -51,7 +61,7 @@ class RoutePlaceProjector
             $cum += $segLen;
         }
 
-        return (int) max(0, min($this->lengthMetres($polyline), (int) round($bestAlong)));
+        return [(int) max(0, min($this->lengthMetres($polyline), (int) round($bestAlong))), $bestDist];
     }
 
     public function lengthMetres(array $polyline): int

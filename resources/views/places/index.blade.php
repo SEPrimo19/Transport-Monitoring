@@ -10,12 +10,21 @@
             {{ $route->name }} &middot; {{ $places->count() }} {{ Str::plural('place', $places->count()) }}
             @if ($lengthM !== null) &middot; polyline {{ number_format($lengthM / 1000, 2) }} km @endif
         </p>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('routes.index') }}" class="btn btn-light">Back to routes</a>
             @if ($hasPolyline)
                 <form method="POST" action="{{ route('places.terminals', $route) }}">
                     @csrf
                     <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-pin-map me-1"></i>Ensure terminals</button>
+                </form>
+                <form method="POST" action="{{ route('places.suggest', $route) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-cloud-download me-1"></i>Suggest places from OpenStreetMap</button>
+                </form>
+                <form method="POST" action="{{ route('places.reverse', $route) }}"
+                      data-confirm="Copy this route's places onto the opposite-direction route? Distances are measured on that route's own polyline. Names it already has are skipped." data-confirm-action="Copy">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-right me-1"></i>Copy places to reverse route</button>
                 </form>
                 <form method="POST" action="{{ route('places.recompute', $route) }}">
                     @csrf
