@@ -36,7 +36,7 @@
     @if ($ctx->isOrgAdmin())
         <form method="GET" action="{{ route('search') }}" class="mb-4" role="search">
             <div class="input-group input-group-lg shadow-sm">
-                <span class="input-group-text bg-white border-end-0 text-muted">
+                <span class="input-group-text bg-body border-end-0 text-muted">
                     <i class="bi bi-search"></i>
                 </span>
                 <input type="search" name="q"

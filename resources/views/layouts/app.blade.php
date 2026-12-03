@@ -27,10 +27,21 @@
                 document.documentElement.classList.add('nav-rail');
             }
         } catch (e) {}
+        // Same reasoning for the colour theme: choose it before first paint or every
+        // navigation flashes white. An explicit choice wins; otherwise follow the OS.
+        try {
+            var t = localStorage.getItem('amoec.theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', t);
+        } catch (e) {}
     </script>
     <title>@yield('title', 'Dashboard') · {{ config('app.name', 'Samar Go Admin') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    {{-- Inter, from the CDN already allowed by the CSP (no new origin needed). --}}
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.18/index.css" rel="stylesheet">
     @php
         // Normalise the tenant brand colour to a VALID css hex, whatever shape the
         // DB stores it in ("#165935", bare "165935", upper-case, or malformed).
@@ -641,6 +652,179 @@
         .ss-group { padding: .35rem .75rem; font-size: .72rem; text-transform: uppercase;
                     letter-spacing: .04em; color: #6c757d; }
         .ss-empty { padding: .6rem .75rem; color: #6c757d; font-size: .875rem; }
+
+        /* ==========================================================
+           Design refresh, pass 3 — soft surfaces, Inter, dark mode
+           ----------------------------------------------------------
+           Loaded last so it wins over the passes above. Colours come
+           from the --sg-* tokens, defined once for light and once for
+           dark, so a surface cannot be fixed in one theme and forgotten
+           in the other. The tenant brand colour stays the only accent.
+           ========================================================== */
+        :root {
+            --sg-page: #f4f6f8;
+            --sg-surface: #ffffff;
+            --sg-line: #e8ecf0;
+            --sg-text: #1f2937;
+            --sg-muted: #6b7280;
+            --sg-nav-text: #374151;
+            --sg-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -6px rgba(15, 23, 42, .08);
+            --sg-shadow-hover: 0 2px 4px rgba(15, 23, 42, .05), 0 16px 32px -8px rgba(15, 23, 42, .14);
+            /* The brand colour as TEXT/accent on the current surface. In dark mode a deep
+               green on near-black is unreadable, so it is lightened toward white. */
+            --sg-accent: var(--amoec-brand);
+            --bs-body-font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --bs-body-font-size: .9375rem;
+            --bs-body-color: var(--sg-text);
+            --bs-border-radius-lg: .85rem;
+            --bs-border-radius-xl: 1rem;
+        }
+        [data-bs-theme="dark"] {
+            --sg-page: #0f1419;
+            --sg-surface: #171d24;
+            --sg-line: #28313b;
+            --sg-text: #e6e9ed;
+            --sg-muted: #9aa5b1;
+            --sg-nav-text: #c9d1d9;
+            --sg-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -6px rgba(0, 0, 0, .45);
+            --sg-shadow-hover: 0 2px 4px rgba(0, 0, 0, .45), 0 16px 32px -8px rgba(0, 0, 0, .6);
+            --sg-accent: color-mix(in srgb, var(--amoec-brand) 55%, #ffffff);
+            --bs-body-bg: var(--sg-page);
+            --bs-body-bg-rgb: 15, 20, 25;
+            --bs-body-color: var(--sg-text);
+            --bs-border-color: var(--sg-line);
+            --bs-secondary-color: var(--sg-muted);
+            --bs-tertiary-bg: var(--sg-surface);
+            color-scheme: dark;
+        }
+
+        body {
+            background:
+                radial-gradient(1100px 380px at 100% -5%, rgba(var(--amoec-brand-rgb), .06), transparent 60%),
+                var(--sg-page);
+            background-attachment: fixed;
+            color: var(--sg-text);
+            font-feature-settings: "cv11", "ss01";
+            -webkit-font-smoothing: antialiased;
+        }
+        [data-bs-theme="dark"] body {
+            background:
+                radial-gradient(1100px 380px at 100% -5%, rgba(var(--amoec-brand-rgb), .14), transparent 60%),
+                var(--sg-page);
+            background-attachment: fixed;
+        }
+        .text-muted, small.text-muted { color: var(--sg-muted) !important; }
+
+        /* ---- Type hierarchy ------------------------------------------ */
+        main h1.h4 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; color: var(--sg-text); }
+        main h1.h4 + small, main .min-w-0 > small.text-muted { font-size: .85rem; }
+        h2.h6, h3.h6, .h6 { font-weight: 650; }
+        .card .h3.fw-semibold, .card .display-6 { font-weight: 700; font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; }
+        .card .text-muted.small, .card small.text-muted { font-size: .8rem; }
+
+        /* ---- Surfaces: soft cards, shadow not border ------------------ */
+        .card {
+            --bs-card-bg: var(--sg-surface);
+            --bs-card-border-width: 0;
+            --bs-card-border-radius: 1rem;
+            --bs-card-inner-border-radius: 1rem;
+            border: 0;
+            border-radius: 1rem;
+            background: var(--sg-surface);
+        }
+        .card.shadow-sm { box-shadow: var(--sg-shadow) !important; }
+        a.text-reset:hover .card, a.text-decoration-none:hover .card { box-shadow: var(--sg-shadow-hover) !important; }
+        .card-header, .card-footer { background: transparent; border-color: var(--sg-line); }
+        .stat-icon { border-radius: .85rem; }
+        .stat-icon--brand { background: rgba(var(--amoec-brand-rgb), .12); color: var(--sg-accent); }
+        [data-bs-theme="dark"] .stat-icon--brand { background: rgba(var(--amoec-brand-rgb), .28); }
+        .page-toolbar { border-bottom-color: var(--sg-line); }
+
+        /* Dashboard search: one rounded field instead of a glued-together group. */
+        .input-group.input-group-lg.shadow-sm { border-radius: .9rem; box-shadow: var(--sg-shadow) !important; }
+        .input-group-lg > .form-control, .input-group-lg > .input-group-text, .input-group-lg > .btn { border-color: transparent; }
+        .input-group-lg > .input-group-text.bg-white { background: var(--sg-surface) !important; }
+        .input-group-lg > .form-control { background: var(--sg-surface); }
+        .input-group-lg > :first-child { border-top-left-radius: .9rem; border-bottom-left-radius: .9rem; }
+        .input-group-lg > :last-child { border-top-right-radius: .9rem; border-bottom-right-radius: .9rem; }
+
+        /* ---- Sidebar: calm, tinted, readable in both themes ------------ */
+        .sidebar { background: var(--sg-surface); border-right: 1px solid var(--sg-line); }
+        .sidebar .nav-link { color: var(--sg-nav-text); border-radius: .6rem; padding: .55rem .75rem; }
+        .sidebar .nav-link:hover { background: rgba(var(--amoec-brand-rgb), .08); color: var(--sg-accent); }
+        .sidebar .nav-link.active {
+            background: rgba(var(--amoec-brand-rgb), .12);
+            color: var(--sg-accent);
+            font-weight: 650;
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] .sidebar .nav-link.active { background: rgba(var(--amoec-brand-rgb), .3); }
+        .sidebar .nav-link.active::before { opacity: 1; background: var(--sg-accent); left: -.75rem; }
+        .nav-section-label { color: var(--sg-muted); }
+        /* The org name used to be cut to "AMOEC Tr…"; let it take two lines instead. */
+        .brand-wordmark {
+            white-space: normal; overflow: visible; text-overflow: clip;
+            line-height: 1.2; font-weight: 700;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        }
+        .brand-logo { background: #fff; }
+
+        /* ---- Buttons and inputs that were fixed light ----------------- */
+        .btn-light {
+            --bs-btn-bg: var(--sg-surface);
+            --bs-btn-border-color: var(--sg-line);
+            --bs-btn-color: var(--sg-text);
+            --bs-btn-hover-bg: rgba(var(--amoec-brand-rgb), .08);
+            --bs-btn-hover-border-color: var(--sg-line);
+            --bs-btn-hover-color: var(--sg-accent);
+            --bs-btn-active-bg: rgba(var(--amoec-brand-rgb), .14);
+            --bs-btn-active-color: var(--sg-accent);
+            --bs-btn-active-border-color: var(--sg-line);
+        }
+        .btn-light.border { border-color: var(--sg-line) !important; }
+        .btn-outline-primary { --bs-btn-color: var(--sg-accent); }
+        .form-control, .form-select { background-color: var(--sg-surface); border-color: var(--sg-line); color: var(--sg-text); }
+        .form-label { color: var(--sg-text); }
+        .page-link { color: var(--sg-accent); background-color: var(--sg-surface); border-color: var(--sg-line); }
+        .dropdown-menu { background: var(--sg-surface); border-color: var(--sg-line); --bs-dropdown-color: var(--sg-text); }
+        .dropdown-item { color: var(--sg-text); }
+        .dropdown-item:hover, .dropdown-item:focus { background: rgba(var(--amoec-brand-rgb), .1); color: var(--sg-text); }
+        .dropdown-item.text-danger { color: var(--bs-danger) !important; }
+        .modal-content { background: var(--sg-surface); }
+        .modal-header, .modal-footer { border-color: var(--sg-line); }
+
+        /* ---- Tables --------------------------------------------------- */
+        .card .table { --bs-table-bg: transparent; --bs-table-color: var(--sg-text); --bs-table-border-color: var(--sg-line); }
+        .card .table > thead.table-light > tr > th { background: var(--sg-surface); box-shadow: inset 0 -1px 0 var(--sg-line); color: var(--sg-muted); }
+        .table-hover > tbody > tr:hover > * { color: var(--sg-text); }
+
+        /* ---- Leftovers from earlier passes ---------------------------- */
+        .form-actions { background: var(--sg-surface); border-top-color: var(--sg-line); }
+        .card-body hr.my-4 { border-color: var(--sg-line); }
+        .card-body h2.h6.text-muted { color: var(--sg-accent) !important; }
+        .empty-state .empty-state-title { color: var(--sg-text); }
+        .empty-state i { color: var(--sg-accent); }
+        .empty-state a { color: var(--sg-accent); }
+        .ss-menu { background: var(--sg-surface); border-color: var(--sg-line); color: var(--sg-text); }
+        .ss-opt[aria-disabled="true"]:hover, .ss-opt[aria-disabled="true"].active { background: rgba(var(--amoec-brand-rgb), .06); }
+        .pw-toggle { color: var(--sg-muted); }
+        .sidebar, .table-responsive, .notif-items { scrollbar-color: var(--sg-line) transparent; }
+        .sidebar::-webkit-scrollbar-thumb, .table-responsive::-webkit-scrollbar-thumb, .notif-items::-webkit-scrollbar-thumb { background: var(--sg-line); }
+        .alert-info { background: rgba(110, 168, 254, .1); border-color: rgba(110, 168, 254, .35); border-left-color: #6ea8fe; color: var(--sg-text); }
+
+        /* Utility classes the views use that are fixed-light in Bootstrap. */
+        [data-bs-theme="dark"] .bg-white { background-color: var(--sg-surface) !important; }
+        [data-bs-theme="dark"] .bg-light { background-color: rgba(255, 255, 255, .05) !important; }
+        [data-bs-theme="dark"] .text-dark { color: var(--sg-text) !important; }
+        [data-bs-theme="dark"] .border, [data-bs-theme="dark"] .border-bottom, [data-bs-theme="dark"] .border-top { border-color: var(--sg-line) !important; }
+        [data-bs-theme="dark"] .table-light { --bs-table-bg: var(--sg-surface); --bs-table-color: var(--sg-muted); --bs-table-border-color: var(--sg-line); }
+        [data-bs-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+        [data-bs-theme="dark"] .leaflet-container { background: #1b222a; }
+
+        /* ---- Theme toggle -------------------------------------------- */
+        #theme-toggle .bi-sun-fill { display: none; }
+        [data-bs-theme="dark"] #theme-toggle .bi-moon-stars-fill { display: none; }
+        [data-bs-theme="dark"] #theme-toggle .bi-sun-fill { display: inline; }
     </style>
     @stack('head')
 </head>
@@ -896,6 +1080,13 @@
                 </div>
                 @endif
 
+                {{-- Light/dark switch. The choice is remembered per browser; with none saved
+                     the page follows the operating system (see the <head> script). --}}
+                <button type="button" id="theme-toggle" class="btn btn-light border d-inline-flex align-items-center"
+                        title="Switch light/dark theme" aria-label="Switch light or dark theme">
+                    <i class="bi bi-moon-stars-fill"></i><i class="bi bi-sun-fill"></i>
+                </button>
+
                 <div class="dropdown">
                     <button class="btn btn-light border dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="user-avatar">{{ strtoupper(substr($ctx->fullName ?? $ctx->email ?? '?', 0, 1)) }}</span>
@@ -946,6 +1137,21 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{{-- Theme toggle. The <head> script already set data-bs-theme before first paint. --}}
+<script>
+    (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        var root = document.documentElement;
+        btn.addEventListener('click', function () {
+            var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-bs-theme', next);
+            try { localStorage.setItem('amoec.theme', next); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('amoec:theme', { detail: { theme: next } }));
+        });
+    })();
+</script>
 
 {{-- Sidebar rail toggle. The <head> script has already applied the saved state, so
      this only wires the button and keeps the labelling honest. --}}
