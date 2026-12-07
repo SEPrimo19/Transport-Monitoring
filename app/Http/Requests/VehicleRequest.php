@@ -48,6 +48,10 @@ class VehicleRequest extends FormRequest
             'status' => ['required', Rule::in(Vehicle::STATUSES)],
         ];
 
+        if (Vehicle::hasSeatLayout()) {
+            $rules['has_front_seats'] = ['required', 'boolean'];
+        }
+
         if (FareClass::available()) {
             // Optional fare class: an ACTIVE class from fare_classes, or the class the vehicle already has
             // (so saving other fields never fails because a class was retired since).
@@ -66,6 +70,10 @@ class VehicleRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // A checkbox sends nothing when off; the form also posts a hidden 0, this covers API-style posts.
+        if (Vehicle::hasSeatLayout()) {
+            $this->merge(['has_front_seats' => $this->boolean('has_front_seats', true)]);
+        }
         $this->merge([
             'plate_number' => is_string($this->plate_number) ? trim($this->plate_number) : $this->plate_number,
             'fleet_code' => $this->filled('fleet_code') && is_string($this->fleet_code)
@@ -80,6 +88,7 @@ class VehicleRequest extends FormRequest
             'plate_number' => 'plate number',
             'fleet_code' => 'body number',
             'capacity_total' => 'capacity',
+            'has_front_seats' => 'front seats',
             'fare_class' => 'fare class',
             'organization_id' => 'organization',
         ];

@@ -33,6 +33,7 @@ class Vehicle extends Model
         'plate_number',
         'fleet_code',
         'capacity_total',
+        'has_front_seats',
         'is_active',
         'status',
         'fare_class',
@@ -41,8 +42,23 @@ class Vehicle extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'has_front_seats' => 'boolean',
         'capacity_total' => 'integer',
     ];
+
+    /**
+     * Is vehicles.has_front_seats there (Android migration 060 applied)? The vehicle admin must keep
+     * working before it is. Checked once per request/app instance.
+     */
+    public static function hasSeatLayout(): bool
+    {
+        $app = app();
+        if (! $app->bound('vehicles.seat_layout')) {
+            $app->instance('vehicles.seat_layout', \Illuminate\Support\Facades\Schema::hasColumn('vehicles', 'has_front_seats'));
+        }
+
+        return (bool) $app->make('vehicles.seat_layout');
+    }
 
     /** Tenant owner. Organization is the tenant root (NOT org-scoped). */
     public function organization(): BelongsTo

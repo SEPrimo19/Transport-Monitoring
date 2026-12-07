@@ -26,8 +26,21 @@
            class="form-control @error('capacity_total') is-invalid @enderror"
            required min="1" max="200">
     @error('capacity_total') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    <div class="form-text">Total seats/standing capacity.</div>
+    <div class="form-text">Passenger seats on the seat map. The driver is not counted.</div>
 </div>
+
+@if (\App\Models\Vehicle::hasSeatLayout())
+<div class="mb-3 form-check form-switch">
+    <input type="hidden" name="has_front_seats" value="0">
+    <input type="checkbox" name="has_front_seats" id="has_front_seats" value="1" class="form-check-input"
+           role="switch" @checked(old('has_front_seats', $vehicle->has_front_seats ?? true))>
+    <label for="has_front_seats" class="form-check-label">Two passenger seats beside the driver</label>
+    <div class="form-text">
+        On for a van: the driver plus 2 front passenger seats, and the rest of the capacity in the back rows.
+        Turn off for a bus with back rows only.
+    </div>
+</div>
+@endif
 
 <div class="mb-3">
     <label for="status" class="form-label">Status <span class="text-danger">*</span></label>

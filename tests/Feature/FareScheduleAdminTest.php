@@ -71,6 +71,7 @@ class FareScheduleAdminTest extends TestCase
         });
         Schema::table('vehicles', function (Blueprint $b) {
             $b->integer('capacity_total')->nullable();
+            $b->boolean('has_front_seats')->default(true);
             $b->string('fare_class')->nullable();
             $b->string('created_at')->nullable();
             $b->string('updated_at')->nullable();
