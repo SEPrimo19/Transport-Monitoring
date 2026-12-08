@@ -101,6 +101,12 @@ class AuthController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
+    /** GET /logout: send visitors to the sign-in page instead of a 405. Never ends the session. */
+    public function logoutRedirect(): RedirectResponse
+    {
+        return redirect()->route('login');
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         $request->session()->forget(['supabase_token', 'supabase_refresh_token']);

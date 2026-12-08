@@ -47,6 +47,10 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:8,1') // slow brute-force / credential-stuffing (8/min per IP)
     ->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Opening /logout as a plain link (bookmark, typed URL, stale tab) used to show a bare
+// "405 Method Not Allowed". Redirect to sign-in instead. It deliberately does NOT sign
+// the user out: a GET that ends the session could be triggered by any link or image tag.
+Route::get('/logout', [AuthController::class, 'logoutRedirect']);
 
 // Everything below requires an authenticated, active org_admin / super_admin.
 // The middleware verifies the session/bearer token and fills AdminContext.
